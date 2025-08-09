@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Malla Curricular - Ingeniería Química</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #fff0f5;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #8c3366;
+  }
+
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+  }
+
+  .year {
+    background: #ffe4f2;
+    border-radius: 10px;
+    padding: 10px;
+    width: 250px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+
+  .year h2 {
+    text-align: center;
+    color: #b03060;
+    font-size: 18px;
+  }
+
+  .semester {
+    margin-top: 10px;
+  }
+
+  .semester h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: #cc6699;
+  }
+
+  .subject {
+    background-color: #f9d5ec;
+    border: 2px solid #f5b6dd;
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 5px;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.3s;
+  }
+
+  .subject.locked {
+    background-color: #d0e9ff;
+    border-color: #a7d0f0;
+    cursor: not-allowed;
+    color: #555;
+  }
+
+  .subject.locked::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: #333;
+    color: #fff;
+    padding: 5px;
+    border-radius: 5px;
+    white-space: pre-line;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    width: 200px;
+    z-index: 10;
+  }
+
+  .subject.locked:hover::after {
+    opacity: 1;
+  }
+
+  .subject.approved {
+    background-color: #b2fab4;
+    border-color: #6cc070;
+    color: #1a4d1a;
+  }
+</style>
+</head>
+<body>
+<h1>Malla Curricular - Ingeniería Química</h1>
+<div class="grid" id="malla"></div>
+
+<script>
+const materias = {
+  "Calculo I": [],
+  "Algebra y geometria analitica": [],
+  "Fisica I": [],
+  "Sistemas de representacion": [],
+  "Calculo II": ["Calculo I"],
+  "Elementos de algebra lineal": ["Algebra y geometria analitica"],
+  "Fisica II": ["Calculo I", "Fisica I"],
+  "Fundamentos de quimica general": [],
+  "Informatica": [],
+  
+  "Calculo III": ["Calculo I", "Calculo II"],
+  "Fisica III": ["Calculo II", "Fisica II"],
+  "Quimica general e inorganica": ["Fundamentos de quimica general"],
+  "Calculo IV": ["Calculo II", "Elementos de algebra lineal", "Calculo III"],
+  "Quimica analitica I": ["Quimica general e inorganica", "Calculo I"],
+  "Quimica organica I": ["Quimica general e inorganica"],
+  "Probabilidad y estadistica": ["Calculo II", "Elementos de algebra lineal", "Calculo III"],
+  
+  "Termodinamica de procesos": ["Fisica II", "Calculo III", "Quimica general e inorganica"],
+  "Introduccion a la ingenieria quimica": ["Calculo II", "Fisica II", "Quimica general e inorganica", "Informatica"],
+  "Quimica analitica II": ["Quimica analitica I", "Fisica III", "Probabilidad y estadistica"],
+  "Quimica organica II": ["Quimica organica I"],
+  "Fisicoquimica": ["Fisica III", "Termodinamica de procesos"],
+  "Balances de materia y energia": ["Termodinamica de procesos", "Introduccion a la ingenieria quimica"],
+  "Fenomenos de transporte": ["Calculo IV", "Termodinamica de procesos"],
+  "Electrotecnia y maquinas electricas": ["Fisica III"],
+  
+  "Microbiologia general e industrial": ["Quimica organica II", "Introduccion a la ingenieria quimica", "Suficiencia de idioma"],
+  "Analisis y diseño de reactores I": ["Fisicoquimica", "Balances de materia y energia"],
+  "Operaciones unitarias I": ["Balances de materia y energia", "Fenomenos de transporte"],
+  "Economia y organizacion industrial": ["Suficiencia de idioma"],
+  "Operaciones unitarias II": ["Operaciones unitarias I"],
+  "Analisis y diseño de reactores II": ["Analisis y diseño de reactores I", "Fenomenos de transporte", "Suficiencia de idioma"],
+  "Ingenieria legal": ["Suficiencia de idioma"],
+  "Mecanica aplicada": ["Termodinamica de procesos", "Suficiencia de idioma"],
+  
+  "Operaciones unitarias III": ["Operaciones unitarias II"],
+  "Control de procesos": [],
+  "Formulacion y evaluacion de proyectos": [],
+  "Diseño y optimizacion de procesos": [],
+  "Ingenieria ambiental e higiene y seguridad del trabajo": [],
+  "Tecnologia de los procesos industriales en escala piloto": [],
+  "Optativa I": [],
+  "Optativa II": [],
+  
+  "Practicas de fabrica": ["Analisis y diseño de reactores I", "Operaciones unitarias I"],
+  "Trabajo final": [],
+  "Suficiencia de idioma": ["Calculo I", "Algebra y geometria analitica", "Fisica I", "Sistemas de representacion", "Fisica II"]
+};
+
+const estructura = [
+  { año: "Primer año", semestres: [
+    { nombre: "Materias", materias: [
+      "Calculo I", "Algebra y geometria analitica", "Fisica I", "Sistemas de representacion",
+      "Calculo II", "Elementos de algebra lineal", "Fisica II", "Fundamentos de quimica general", "Informatica"
+    ]}
+  ]},
+  { año: "Segundo año", semestres: [
+    { nombre: "Materias", materias: [
+      "Calculo III", "Fisica III", "Quimica general e inorganica", "Calculo IV", "Quimica analitica I", 
+      "Quimica organica I", "Probabilidad y estadistica"
+    ]}
+  ]},
+  { año: "Tercer año", semestres: [
+    { nombre: "Materias", materias: [
+      "Termodinamica de procesos", "Introduccion a la ingenieria quimica", "Quimica analitica II", 
+      "Quimica organica II", "Fisicoquimica", "Balances de materia y energia", "Fenomenos de transporte", 
+      "Electrotecnia y maquinas electricas"
+    ]}
+  ]},
+  { año: "Cuarto año", semestres: [
+    { nombre: "Materias", materias: [
+      "Microbiologia general e industrial", "Analisis y diseño de reactores I", "Operaciones unitarias I", 
+      "Economia y organizacion industrial", "Operaciones unitarias II", "Analisis y diseño de reactores II", 
+      "Ingenieria legal", "Mecanica aplicada"
+    ]}
+  ]},
+  { año: "Quinto año", semestres: [
+    { nombre: "Materias", materias: [
+      "Operaciones unitarias III", "Control de procesos", "Formulacion y evaluacion de proyectos",
+      "Diseño y optimizacion de procesos", "Ingenieria ambiental e higiene y seguridad del trabajo",
+      "Tecnologia de los procesos industriales en escala piloto", "Optativa I", "Optativa II",
+      "Practicas de fabrica", "Trabajo final", "Suficiencia de idioma"
+    ]}
+  ]}
+];
+
+const aprobadas = new Set(JSON.parse(localStorage.getItem('materiasAprobadasIQ') || "[]"));
+
+function guardarProgreso() {
+  localStorage.setItem('materiasAprobadasIQ', JSON.stringify([...aprobadas]));
+}
+
+function puedeDesbloquear(materia) {
+  const requisitos = materias[materia] || [];
+  return requisitos.every(req => aprobadas.has(req));
+}
+
+function faltantes(materia) {
+  const requisitos = materias[materia] || [];
+  return requisitos.filter(req => !aprobadas.has(req)).join('\n');
+}
+
+function crearMalla() {
+  const contenedor = document.getElementById("malla");
+  contenedor.innerHTML = "";
+
+  estructura.forEach(anio => {
+    const col = document.createElement("div");
+    col.className = "year";
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = anio.año;
+    col.appendChild(titulo);
+
+    anio.semestres.forEach(sem => {
+      const semDiv = document.createElement("div");
+      semDiv.className = "semester";
+
+      const semTitulo = document.createElement("h3");
+      semTitulo.textContent = sem.nombre;
+      semDiv.appendChild(semTitulo);
+
+      sem.materias.forEach(materia => {
+        const matDiv = document.createElement("div");
+        matDiv.className = "subject";
+
+        if (aprobadas.has(materia)) {
+          matDiv.classList.add("approved");
+        } else if (!puedeDesbloquear(materia)) {
+          matDiv.classList.add("locked");
+          matDiv.setAttribute("data-tooltip", "Falta:\n" + faltantes(materia));
+        }
+
+        matDiv.textContent = materia;
+        matDiv.onclick = () => {
+          if (matDiv.classList.contains("locked")) return;
+          if (aprobadas.has(materia)) {
+            aprobadas.delete(materia);
+          } else {
+            aprobadas.add(materia);
+          }
+          guardarProgreso();
+          crearMalla();
+        };
+
+        semDiv.appendChild(matDiv);
+      });
+
+      col.appendChild(semDiv);
+    });
+
+    contenedor.appendChild(col);
+  });
+}
+
+crearMalla();
+</script>
+</body>
+</html>
